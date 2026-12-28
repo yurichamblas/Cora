@@ -42,7 +42,7 @@ Changing a production BIM model is not like generating text. Cora is built aroun
 ```mermaid
 flowchart TB
   U([User]) --> UI[Chat panel]
-  UI --> AG[Cora agent<br/>plan · execute · verify]
+  UI --> AG[Cora agent<br/>plans the steps]
   AG <--> LLM[LLMs<br/>cloud or local]
   MCP[MCP clients] <--> AG
   AG -->|change| AP{Approve?}
