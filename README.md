@@ -41,17 +41,17 @@ Changing a production BIM model is not like generating text. Cora is built aroun
 
 ```mermaid
 flowchart TB
-  U([Architect in Revit or Rhino]) --> UI[Chat panel in the host app]
-  UI --> AG[Cora agent: plan, execute, verify]
-  AG <--> LLM[LLM: cloud providers or local Ollama]
-  AG -->|proposed change| AP{User approves?}
-  AP -->|yes| GW[Worker gateway over WebSocket]
-  GW --> RV[Revit plugin: Revit API]
-  GW --> RH[Rhino plugin: RhinoCommon]
-  RV --> VR[Read back and verify]
+  U([User]) --> UI[Chat panel]
+  UI --> AG[Cora agent<br/>plan · execute · verify]
+  AG <--> LLM[LLMs<br/>cloud or local]
+  MCP[MCP clients] <--> AG
+  AG -->|change| AP{Approve?}
+  AP -->|yes| GW[Worker<br/>gateway]
+  GW --> RV[Revit<br/>plugin]
+  GW --> RH[Rhino<br/>plugin]
+  RV --> VR[Verify<br/>result]
   RH --> VR
   VR --> UI
-  MCP[MCP clients such as Claude Desktop] <--> AG
 ```
 
 1. You ask in the chat panel inside Revit or Rhino.
