@@ -1,20 +1,21 @@
-﻿# Architecture Overview
+# Architecture Overview
 
 Cora Agent uses a plugin-plus-backend architecture.
 
 ## Runtime Components
 
-- Revit Plugin (C#): user interface, local Revit execution, backend communication
-- FastAPI Backend (Python): intent handling, tool orchestration, streaming responses
-- Optional MCP Servers: external tool interoperability
+- Revit plugin (C#, Revit 2024–2027) and Rhino 8 plugin (C#): chat UI, local execution with the native API, outbound worker connection
+- Agent backend (Python, FastAPI + LangGraph): planning, tool selection, human approval, verification, streaming responses
+- Worker gateway (WebSocket): routes jobs to the right Revit or Rhino instance without exposing the workstation
+- MCP: Cora's tools are available to external MCP clients, and Cora can use external MCP servers
 
 ## Core Flow
 
-1. User sends a natural language request from the Revit sidebar.
-2. Plugin forwards request to backend endpoint `/api/agentic-stream`.
-3. Backend emits SSE events (`text/event-stream`) with status and final output.
-4. Selected tools execute BIM actions (for example wall creation).
-5. Plugin renders progress and final result.
+1. User sends a natural language request from the Revit or Rhino panel.
+2. The plugin starts an agent run on the backend and receives progress as SSE events (`text/event-stream`).
+3. The agent plans the steps; any step that changes the model pauses for the user's approval.
+4. Approved jobs go through the gateway to the plugin, which executes them on the open document (for example wall creation).
+5. The agent verifies the result and the plugin renders the final outcome.
 
 ## Compatibility Variable
 
