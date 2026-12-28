@@ -40,34 +40,18 @@ Changing a production BIM model is not like generating text. Cora is built aroun
 ## How it works
 
 ```mermaid
-flowchart LR
-  subgraph WS[Workstation]
-    RV[Revit plugin · C#]
-    RH[Rhino 8 plugin · C#]
-    UI[Chat UI · React / WebView2]
-    OL[Local models · Ollama]
-  end
-
-  subgraph CL[Cora cloud]
-    API[Agent API · FastAPI]
-    AG[Agent loop · plan / execute / verify]
-    GW[Worker gateway · WebSocket]
-    DB[(Postgres + pgvector)]
-  end
-
-  LLM[LLM providers]
-  MCP[MCP clients · e.g. Claude Desktop]
-
-  UI --> API
-  API --> AG
-  AG -->|approval request| UI
-  AG --> LLM
-  AG --> DB
-  AG --> GW
-  GW <-->|jobs| RV
-  GW <-->|jobs| RH
-  AG -.-> OL
-  MCP <--> API
+flowchart TB
+  U([Architect in Revit or Rhino]) --> UI[Chat panel in the host app]
+  UI --> AG[Cora agent: plan, execute, verify]
+  AG <--> LLM[LLM: cloud providers or local Ollama]
+  AG -->|proposed change| AP{User approves?}
+  AP -->|yes| GW[Worker gateway over WebSocket]
+  GW --> RV[Revit plugin: Revit API]
+  GW --> RH[Rhino plugin: RhinoCommon]
+  RV --> VR[Read back and verify]
+  RH --> VR
+  VR --> UI
+  MCP[MCP clients such as Claude Desktop] <--> AG
 ```
 
 1. You ask in the chat panel inside Revit or Rhino.
@@ -78,11 +62,11 @@ flowchart LR
 
 ## Tech stack
 
-**Plugins:** C# / .NET (net48, net8, net10), Revit API, RhinoCommon, WPF + WebView2, WiX installer
-**Backend:** Python, FastAPI, LangGraph, Postgres (Supabase) with pgvector, WebSockets
-**Frontend:** React, TypeScript, Vite
-**Integrations:** Model Context Protocol (server and client), OpenAI, Anthropic, Google Gemini, Ollama
-**GIS:** GeoPandas, Shapely, pyproj, ezdxf
+- **Plugins:** C# / .NET (net48, net8, net10), Revit API, RhinoCommon, WPF + WebView2, WiX installer
+- **Backend:** Python, FastAPI, LangGraph, Postgres (Supabase) with pgvector, WebSockets
+- **Frontend:** React, TypeScript, Vite
+- **Integrations:** Model Context Protocol (server and client), OpenAI, Anthropic, Google Gemini, Ollama
+- **GIS:** GeoPandas, Shapely, pyproj, ezdxf
 
 ## Samples
 
